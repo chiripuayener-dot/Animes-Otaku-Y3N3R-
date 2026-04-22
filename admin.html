@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Y3N3R</title>
+
+<style>
+body{
+background:#0b0b0f;
+color:white;
+font-family:Arial;
+display:flex;
+justify-content:center;
+}
+
+.box{
+background:#111;
+padding:20px;
+border-radius:15px;
+width:320px;
+margin-top:40px;
+}
+
+input,button{
+width:100%;
+margin:6px 0;
+padding:10px;
+border:none;
+border-radius:10px;
+}
+
+button{
+background:#e50914;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>🔥 Admin Y3N3R</h2>
+
+<input id="nombre" placeholder="Nombre">
+<input id="temporada" placeholder="Temporada">
+<input id="episodio" placeholder="Episodio">
+<input id="categoria" placeholder="Categoría">
+<input id="imagen" placeholder="Imagen URL">
+<input id="video" placeholder="Video URL">
+<input id="descarga" placeholder="Descarga URL">
+
+<button onclick="subir()">Subir</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const client=supabase.createClient(
+"https://rundbtjcowhtxdqqpdlj.supabase.co",
+"sb_publishable_dnBa-RZXNC0vHZ0UqQoUtA_bS9ILmyO"
+);
+
+async function subir(){
+let {error}=await client.from("episodios").insert([{
+nombre:nombre.value,
+temporada:temporada.value,
+episodio:episodio.value,
+categoria:categoria.value,
+imagen:imagen.value,
+video:video.value,
+descarga:descarga.value
+}]);
+
+alert(error?"Error":"Subido 🔥");
+}
+</script>
+
+</body>
+</html>

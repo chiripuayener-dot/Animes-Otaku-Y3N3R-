@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Otaku Y3N3R</title>
+
+<style>
+body{
+margin:0;
+background:#0b0b0f;
+color:white;
+font-family:Arial;
+}
+
+header{
+background:#111;
+padding:15px;
+text-align:center;
+font-size:20px;
+color:#e50914;
+font-weight:bold;
+}
+
+/* SEARCH */
+.search{
+padding:10px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:10px;
+}
+
+input,select{
+width:90%;
+padding:10px;
+border-radius:10px;
+border:none;
+background:#1a1a1a;
+color:white;
+}
+
+/* CONTINUAR */
+.section-title{
+padding:10px;
+color:#e50914;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+gap:10px;
+padding:10px;
+}
+
+.card{
+background:#141418;
+border-radius:12px;
+overflow:hidden;
+cursor:pointer;
+transition:0.2s;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.card h3{
+margin:5px;
+font-size:14px;
+}
+
+.small{
+font-size:12px;
+color:#aaa;
+padding:0 5px 5px;
+}
+
+/* BUTTONS */
+button{
+width:100%;
+padding:8px;
+border:none;
+cursor:pointer;
+border-radius:8px;
+margin-top:5px;
+}
+
+.ver{background:#e50914;color:white;font-weight:bold;}
+.fav{background:#333;color:white;}
+.cont{background:#16a34a;color:white;}
+</style>
+</head>
+
+<body>
+
+<header>🔥 Otaku Y3N3R</header>
+
+<h3 class="section-title">📺 Continuar viendo</h3>
+<div id="continuar"></div>
+
+<div class="search">
+<input id="buscador" placeholder="🔍 Buscar anime...">
+
+<select id="cat">
+<option value="">Todas categorías</option>
+</select>
+</div>
+
+<div class="grid" id="contenedor"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const client = supabase.createClient(
+"https://rundbtjcowhtxdqqpdlj.supabase.co",
+"sb_publishable_dnBa-RZXNC0vHZ0UqQoUtA_bS9ILmyO"
+);
+
+let DATA=[];
+
+async function cargar(){
+let { data } = await client.from("episodios").select("*");
+DATA=data;
+
+loadCats();
+render(DATA);
+loadProgress();
+}
+
+/* categorías */
+function loadCats(){
+let cats=[...new Set(DATA.map(e=>e.categoria).filter(Boolean))];
+cats.forEach(c=>{
+cat.innerHTML+=`<option value="${c}">${c}</option>`;
+});
+}
+
+/* continuar */
+function loadProgress(){
+let p=JSON.parse(localStorage.getItem("progreso"));
+if(!p) return;
+
+continuar.innerHTML=`
+<div class="card">
+<h3 style="padding:10px;">${p.nombre}</h3>
+<button class="cont" onclick="ver('${p.video}','${p.nombre}')">▶ Continuar</button>
+</div>
+`;
+}
+
+/* render */
+function render(data){
+contenedor.innerHTML="";
+
+let vistos=[];
+
+data.forEach(e=>{
+if(!vistos.includes(e.nombre)){
+vistos.push(e.nombre);
+
+contenedor.innerHTML+=`
+<div class="card" onclick="ver('${e.video}','${e.nombre}')">
+<img src="${e.imagen}">
+<h3>${e.nombre}</h3>
+<div class="small">Ep ${e.episodio} | ${e.categoria||"sin categoría"}</div>
+
+<button class="ver">Ver</button>
+<button class="fav" onclick="fav(event,'${e.nombre}')">⭐ Favorito</button>
+</div>
+`;
+}
+});
+}
+
+/* filtros */
+buscador.oninput=()=>{
+render(DATA.filter(e=>e.nombre.toLowerCase().includes(buscador.value.toLowerCase())));
+}
+
+cat.onchange=()=>{
+if(!cat.value) return render(DATA);
+render(DATA.filter(e=>e.categoria==cat.value));
+}
+
+/* ver */
+function ver(video,nombre){
+localStorage.setItem("video",video);
+localStorage.setItem("nombreAnime",nombre);
+
+window.location.href="ver.html";
+}
+
+/* favoritos */
+function fav(e,nombre){
+e.stopPropagation();
+let f=JSON.parse(localStorage.getItem("fav")||"[]");
+f.push(nombre);
+localStorage.setItem("fav",JSON.stringify(f));
+alert("⭐ Guardado");
+}
+
+cargar();
+</script>
+
+</body>
+</html>
